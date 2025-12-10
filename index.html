@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>EduPort by Jelema</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Roboto',sans-serif; background:url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1600&q=80') no-repeat center center/cover; background-attachment: fixed; color:#333; min-height:100vh; }
+
+/* Welcome Screen */
+#welcomeScreen { position:fixed; inset:0; background:url('https://images.unsplash.com/photo-1522199755839-a2bacb67c546?auto=format&fit=crop&w=1600&q=80') no-repeat center center/cover; display:flex; justify-content:center; align-items:center; flex-direction:column; color:white; z-index:1000; text-align:center; padding:2rem; transition:0.5s; }
+#welcomeScreen::after { content:''; position:absolute; inset:0; background:rgba(0,0,0,0.45); }
+#welcomeScreen.hidden { opacity:0; pointer-events:none; }
+#welcomeScreen h1 { font-size:3rem; margin-bottom:1rem; position:relative; z-index:2; font-weight:700; text-shadow:0 4px 10px rgba(0,0,0,0.4);}
+#welcomeScreen p { font-size:1.2rem; margin-bottom:2rem; opacity:0.9; position:relative; z-index:2; }
+.wel-btn { padding:1rem 2rem; border-radius:12px; font-size:1.1rem; border:none; background:white; color:#4a90e2; cursor:pointer; font-weight:700; transition:0.3s; margin:0.3rem; z-index:2; }
+.wel-btn:hover { background:#e6e6e6; }
+
+/* Header */
+.header { display:flex; justify-content:space-between; align-items:center; padding:1rem 2rem; background:linear-gradient(90deg,#4a90e2,#50c9c3); border-bottom-left-radius:20px; border-bottom-right-radius:20px; box-shadow:0 5px 15px rgba(0,0,0,0.15); color:white; }
+.brand-logo img { width:40px; height:40px; object-fit:cover; border-radius:10px; margin-right:0.5rem; }
+.icon-btn { border:none; border-radius:50%; padding:0.5rem; background:rgba(255,255,255,0.2); color:white; cursor:pointer; transition:0.3s; }
+.icon-btn:hover { background:rgba(255,255,255,0.4); }
+.user-avatar { border-radius:50%; margin-left:1rem; border:2px solid white; cursor:pointer; width:40px; height:40px; object-fit:cover; }
+
+/* Tabs */
+.nav-tabs { display:flex; justify-content:center; gap:1rem; margin:1rem 0; }
+.tab { display:flex; align-items:center; gap:0.3rem; padding:0.6rem 1.2rem; border-radius:50px; text-decoration:none; color:#4a4a4a; font-weight:500; transition:0.3s; background:rgba(255,255,255,0.8); backdrop-filter:blur(10px); cursor:pointer; }
+.tab.active, .tab:hover { background:linear-gradient(135deg,#4a90e2,#50c9c3); color:white; }
+
+/* Container */
+.container { padding:2rem; max-width:1200px; margin:0 auto; background:rgba(255,255,255,0.7); backdrop-filter:blur(10px); border-radius:20px; margin-top:20px; }
+
+/* Card */
+.card { background:rgba(255,255,255,0.85); backdrop-filter:blur(15px); border-radius:20px; padding:1.5rem; margin-bottom:2rem; display:flex; flex-wrap:wrap; gap:1.5rem; transition:transform 0.3s; }
+.card:hover { transform:translateY(-5px); }
+.card-left, .card-right { flex:1 1 300px; }
+.hero-img { width:100%; border-radius:20px; object-fit:cover; max-height:250px; }
+
+/* People Card */
+.people-card { display:flex; align-items:center; gap:1rem; background:rgba(255,255,255,0.85); padding:1rem; border-radius:15px; margin-bottom:1rem; box-shadow:0 3px 10px rgba(0,0,0,0.1); transition:0.3s; }
+.people-card:hover { transform:translateY(-3px); box-shadow:0 6px 15px rgba(0,0,0,0.15); }
+.people-card img { width:50px; height:50px; border-radius:50%; object-fit:cover; border:2px solid #4a90e2; }
+
+/* Form */
+.form .row { margin-bottom:1rem; display:flex; flex-direction:column; }
+.form input, .form textarea { padding:0.8rem 1rem; border-radius:12px; border:1px solid #ccc; font-size:1rem; transition:0.3s; }
+textarea { min-height:100px; resize:vertical; }
+
+/* File Upload */
+.file-upload { border:2px dashed #4a90e2; padding:1rem; border-radius:12px; position:relative; cursor:pointer; transition:0.3s; }
+.file-upload:hover { background:rgba(74,144,226,0.05); }
+
+.btn { padding:0.7rem 1.5rem; border-radius:12px; border:none; cursor:pointer; font-weight:500; transition:0.3s; }
+.btn.primary { background:linear-gradient(135deg,#4a90e2,#50c9c3); color:white; }
+
+/* --- REGISTER, LOGIN & PROFILE MODALS --- */
+#loginModal, #registerModal, #profileModal { position:fixed; inset:0; background:rgba(0,0,0,0.6); display:none; justify-content:center; align-items:center; z-index:2000; }
+.form-box { background:white; padding:2rem; width:320px; border-radius:15px; text-align:center; box-shadow:0 5px 20px rgba(0,0,0,0.3); }
+.form-box input { width:100%; padding:0.8rem; margin:0.5rem 0; border:1px solid #aaa; border-radius:10px; }
+.btn-main { padding:0.8rem; width:100%; border:none; border-radius:10px; background:#4a90e2; color:white; font-weight:600; cursor:pointer; margin-top:0.5rem; }
+.closeModal { cursor:pointer; margin-top:1rem; font-size:0.9rem; color:#4a90e2; text-decoration:underline; }
+.social-btn { width:100%; padding:0.8rem; border-radius:10px; display:flex; align-items:center; justify-content:center; gap:10px; font-weight:600; cursor:pointer; margin-top:0.5rem; }
+.google-btn { background:white; border:1px solid #ccc; }
+
+/* Tab content */
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+/* Classwork Card */
+.assignment-card { background:rgba(255,255,255,0.85); padding:1rem 1.5rem; border-radius:15px; margin-bottom:1rem; box-shadow:0 3px 10px rgba(0,0,0,0.1); transition:0.3s; }
+.assignment-card:hover { transform:translateY(-3px); box-shadow:0 6px 15px rgba(0,0,0,0.15); }
+.assignment-card h4 { margin-bottom:0.5rem; }
+.assignment-card p { margin-bottom:0.3rem; }
+</style>
+</head>
+<body>
+
+<!-- Welcome Screen -->
+<div id="welcomeScreen">
+  <h1>Welcome to EduPort!</h1>
+  <p>Student Submission Portal</p>
+  <button class="wel-btn" id="openRegister">Register</button>
+  <button class="wel-btn" id="openLogin">Sign In</button>
+</div>
+
+<!-- REGISTER POPUP -->
+<div id="registerModal">
+  <div class="form-box">
+    <h2>Create Account</h2>
+    <input id="regUser" type="text" placeholder="Username">
+    <input id="regPass" type="password" placeholder="Password">
+    <button class="btn-main" id="registerBtn">Register</button>
+    <div class="closeModal" id="closeRegister">Cancel</div>
+  </div>
+</div>
+
+<!-- LOGIN POPUP -->
+<div id="loginModal">
+  <div class="form-box">
+    <h2>Sign In</h2>
+
+    <!-- ONLY GOOGLE LEFT -->
+    <button class="social-btn google-btn">
+      <img src="https://www.svgrepo.com/show/475656/google-color.svg" width="20">
+      Continue with Google
+    </button>
+
+    <p style="margin:1rem 0; color:#666;">— or —</p>
+
+    <input id="loginUser" type="text" placeholder="Username">
+    <input id="loginPass" type="password" placeholder="Password">
+    <button class="btn-main" id="loginBtn">Login</button>
+    <div class="closeModal" id="closeLogin">Cancel</div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div id="profileModal">
+  <div class="form-box">
+    <h2>Edit Profile</h2>
+    <input id="editName" type="text" placeholder="Username">
+    <input id="editAvatarURL" type="text" placeholder="Avatar URL (optional)">
+    <label style="margin-top:0.5rem;">Or choose an image:</label>
+    <input id="editAvatarFile" type="file" accept="image/*">
+    <button class="btn-main" id="saveProfileBtn">Save</button>
+    <div class="closeModal" id="closeProfile">Cancel</div>
+  </div>
+</div>
+
+<!-- Main Portal -->
+<div id="mainPortal" style="display:none;">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-logo">
+        <img src="edu.png" alt="Logo" style="width: 150px;">
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="refreshBtn" class="icon-btn"><span class="material-icons">refresh</span></button>
+      <img class="user-avatar" src="https://i.pravatar.cc/40?img=12">
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <div class="tab active" data-tab="stream"><span class="material-icons">home</span>Home</div>
+    <div class="tab" data-tab="classwork"><span class="material-icons">assignment</span>Classwork</div>
+    <div class="tab" data-tab="people"><span class="material-icons">people</span>People</div>
+  </nav>
+
+  <main class="container">
+    <!-- Home -->
+    <section id="stream" class="tab-content active">
+      <h2>Home</h2>
+      <div class="card">
+        <div class="card-left">
+          <img class="hero-img" src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80">
+        </div>
+        <div class="card-right">
+          <h2>Turn in your work</h2>
+          <form id="submissionForm" class="form">
+            <div class="row">
+              <label>Your Name</label>
+              <input type="text" id="stuName" required>
+            </div>
+            <div class="row">
+              <label>Assignment Title</label>
+              <input type="text" id="assTitle" required>
+            </div>
+            <div class="row">
+              <label>Notes</label>
+              <textarea id="assNotes"></textarea>
+            </div>
+            <div class="row">
+              <label>Upload Files</label>
+              <div class="file-upload">
+                <input type="file" id="assFile" multiple>
+              </div>
+            </div>
+            <button type="submit" class="btn primary">Turn in</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Classwork -->
+    <section id="classwork" class="tab-content">
+      <h2>Submitted Assignments</h2>
+      <div id="submittedAssignments"></div>
+    </section>
+
+    <!-- People -->
+    <section id="people" class="tab-content">
+      <h2>Class Members</h2>
+      <div id="peopleList"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+// --- REGISTER & LOGIN ---
+const welcomeScreen = document.getElementById('welcomeScreen');
+const mainPortal = document.getElementById('mainPortal');
+const openRegister = document.getElementById('openRegister');
+const openLogin = document.getElementById('openLogin');
+const registerModal = document.getElementById('registerModal');
+const loginModal = document.getElementById('loginModal');
+const profileModal = document.getElementById('profileModal');
+const closeRegister = document.getElementById('closeRegister');
+const closeLogin = document.getElementById('closeLogin');
+const closeProfile = document.getElementById('closeProfile');
+const registerBtn = document.getElementById('registerBtn');
+const loginBtn = document.getElementById('loginBtn');
+const saveProfileBtn = document.getElementById('saveProfileBtn');
+
+function getUsers(){ return JSON.parse(localStorage.getItem('users')||'[]'); }
+function saveUser(u,p){ const users = getUsers(); users.push({username:u,password:p}); localStorage.setItem('users',JSON.stringify(users)); }
+function saveProfile(u,avatar){ localStorage.setItem('currentUser',JSON.stringify({username:u,avatar:avatar})); }
+
+openRegister.onclick = ()=>registerModal.style.display='flex';
+openLogin.onclick = ()=>loginModal.style.display='flex';
+closeRegister.onclick = ()=>registerModal.style.display='none';
+closeLogin.onclick = ()=>loginModal.style.display='none';
+closeProfile.onclick = ()=>profileModal.style.display='none';
+
+registerBtn.onclick = ()=>{
+  const u = document.getElementById('regUser').value.trim();
+  const p = document.getElementById('regPass').value.trim();
+  if(!u||!p) return alert('Please fill all fields.');
+  if(getUsers().some(x=>x.username===u)) return alert('Username already taken.');
+  saveUser(u,p);
+  alert('Registration successful!');
+  registerModal.style.display='none';
+  updatePeopleList();
+};
+
+loginBtn.onclick = ()=>{
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  const user = getUsers().find(x=>x.username===u&&x.password===p);
+  if(user){
+    loginModal.style.display='none';
+    welcomeScreen.classList.add('hidden');
+    setTimeout(()=>mainPortal.style.display='block',300);
+    document.getElementById('stuName').value=u;
+
+    const saved = JSON.parse(localStorage.getItem('currentUser')||'{}');
+    const avatar = saved.username===u ? saved.avatar : `https://i.pravatar.cc/40?u=${u}`;
+    document.querySelector('.user-avatar').src = avatar;
+    saveProfile(u, avatar);
+    updatePeopleList();
+    updateClasswork();
+  } else alert('Incorrect username or password.');
+};
+
+// --- PROFILE EDIT ---
+const userAvatar = document.querySelector('.user-avatar');
+const editNameInput = document.getElementById('editName');
+const editAvatarURLInput = document.getElementById('editAvatarURL');
+const editAvatarFileInput = document.getElementById('editAvatarFile');
+
+userAvatar.onclick = () => {
+  const current = JSON.parse(localStorage.getItem('currentUser')||'{}');
+  editNameInput.value = current.username || document.getElementById('stuName').value;
+  editAvatarURLInput.value = '';
+  editAvatarFileInput.value = '';
+  profileModal.style.display = 'flex';
+};
+
+saveProfileBtn.onclick = () => {
+  const newName = editNameInput.value.trim();
+  if(!newName) return alert('Username cannot be empty.');
+  
+  const avatarURL = editAvatarURLInput.value.trim();
+  const file = editAvatarFileInput.files[0];
+  
+  if(file){
+    const reader = new FileReader();
+    reader.onload = function(e){
+      const base64 = e.target.result;
+      userAvatar.src = base64;
+      document.getElementById('stuName').value = newName;
+      saveProfile(newName, base64);
+      updatePeopleList();
+      profileModal.style.display='none';
+      alert('Profile updated!');
+    };
+    reader.readAsDataURL(file);
+  } else {
+    const avatar = avatarURL || userAvatar.src;
+    userAvatar.src = avatar;
+    document.getElementById('stuName').value = newName;
+    saveProfile(newName, avatar);
+    updatePeopleList();
+    profileModal.style.display='none';
+    alert('Profile updated!');
+  }
+};
+
+// --- TABS ---
+const tabs=document.querySelectorAll('.tab');
+const contents=document.querySelectorAll('.tab-content');
+tabs.forEach(tab=>{
+  tab.addEventListener('click',()=> {
+    tabs.forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const name = tab.dataset.tab;
+    contents.forEach(c=>c.classList.remove('active'));
+    document.getElementById(name).classList.add('active');
+    if(name==='people') updatePeopleList();
+    if(name==='classwork') updateClasswork();
+  });
+});
+
+// --- SUBMISSION ---
+const submissionForm=document.getElementById('submissionForm');
+submissionForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=document.getElementById('stuName').value;
+  const title=document.getElementById('assTitle').value;
+  const notes=document.getElementById('assNotes').value;
+  const files=document.getElementById('assFile').files;
+
+  const submissions=JSON.parse(localStorage.getItem('submittedAssignments')||'[]');
+  submissions.push({name,title,notes,files:files.length});
+  localStorage.setItem('submittedAssignments',JSON.stringify(submissions));
+
+  submissionForm.reset();
+  alert('Assignment submitted! Click Classwork to view.');
+  updateClasswork();
+});
+
+// --- CLASSWORK ---
+function updateClasswork(){
+  const submissions=JSON.parse(localStorage.getItem('submittedAssignments')||'[]');
+  const container=document.getElementById('submittedAssignments');
+  container.innerHTML='';
+  if(submissions.length===0) container.innerHTML='<p>No submissions yet.</p>';
+  else submissions.forEach(a=>{
+    const card=document.createElement('div');
+    card.className='assignment-card';
+    card.innerHTML=`<h4>${a.title} - <small>${a.name}</small></h4><p>${a.notes}</p><p>${a.files} file(s) uploaded</p>`;
+    container.appendChild(card);
+  });
+}
+
+// --- PEOPLE ---
+function updatePeopleList(){
+  const users=getUsers();
+  const container=document.getElementById('peopleList');
+  container.innerHTML='';
+  if(users.length===0) container.innerHTML='<p>No registered students yet.</p>';
+  else users.forEach(u=>{
+    const div=document.createElement('div');
+    div.className='people-card';
+    const saved = JSON.parse(localStorage.getItem('currentUser')||'{}');
+    const avatar = saved.username===u.username ? saved.avatar : `https://i.pravatar.cc/50?u=${u.username}`;
+    div.innerHTML=`<img src="${avatar}" alt="${u.username}"><span>${u.username}</span>`;
+    container.appendChild(div);
+  });
+}
+</script>
+</body>
+</html>
